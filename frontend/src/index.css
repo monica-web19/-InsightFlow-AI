@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --iflow-bg: #F6F0E8;
+  --iflow-surface: #EFE7DB;
+  --iflow-card: #FFFFFF;
+  --iflow-text: #29212D;
+  --iflow-muted: #817887;
+  --iflow-border: rgba(41, 33, 45, 0.11);
+  --iflow-plum: #21152B;
+  --iflow-plum-muted: #704477;
+  --iflow-gold: #D6AE72;
+  --iflow-success: #397C60;
+  --iflow-error: #C65B65;
+}
+
+html.dark {
+  --iflow-bg: #17111D;
+  --iflow-surface: #1E1626;
+  --iflow-card: #261D2D;
+  --iflow-text: #F6F0E8;
+  --iflow-muted: #A199A7;
+  --iflow-border: rgba(246, 240, 232, 0.11);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--iflow-bg);
+    color: var(--iflow-text);
+    @apply transition-colors duration-200;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Primary SaaS Card & Panel Surfaces */
+  .glass-card,
+  .iflow-card {
+    background-color: var(--iflow-card);
+    border: 1px solid var(--iflow-border);
+    @apply rounded-2xl shadow-card dark:shadow-card-dark transition-colors duration-200;
+  }
+
+  .glass-panel,
+  .iflow-panel {
+    background-color: var(--iflow-card);
+    border: 1px solid var(--iflow-border);
+    @apply rounded-2xl shadow-elevated;
+  }
+
+  /* Primary Action Button (Muted Plum #704477) */
+  .brand-gradient-btn,
+  .iflow-btn-primary {
+    background-color: #704477;
+    color: #FFFFFF;
+    @apply rounded-xl font-semibold shadow-sm hover:bg-[#5E3B65] active:bg-[#493155] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Champagne Gold Highlight Text */
+  .brand-gradient-text {
+    color: #D6AE72;
+  }
+
+  /* Standard Inputs & Selects */
+  .iflow-input {
+    background-color: var(--iflow-card);
+    border: 1px solid var(--iflow-border);
+    color: var(--iflow-text);
+    @apply w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-champagne-400 transition-colors;
+  }
+
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, rgba(112, 68, 119, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(112, 68, 119, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(112, 68, 119, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 174, 114, 0.55);
+}

@@ -1,0 +1,37 @@
+# Core Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.19
+
+# Configuration & Validation
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+email-validator>=2.2.0
+python-dotenv>=1.0.1
+
+# Database
+SQLAlchemy>=2.0.36
+
+# Authentication & Security
+bcrypt>=4.2.0
+PyJWT>=2.10.0
+httpx>=0.28.0
+
+# AI, LLM & Hybrid RAG
+groq>=0.13.0
+chromadb>=0.5.23
+rank-bm25>=0.2.2
+sentence-transformers>=3.3.1
+huggingface-hub>=0.26.5
+pymupdf>=1.24.0
+pypdf>=5.0.0
+python-docx>=1.1.2
+
+# Data Processing, Visualization & ML
+pandas>=2.2.3
+numpy>=2.1.3
+openpyxl>=3.1.5
+xlrd>=2.0.2
+plotly>=5.24.1
+scikit-learn>=1.5.2
+reportlab>=4.2.5
