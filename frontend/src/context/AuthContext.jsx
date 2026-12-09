@@ -31,26 +31,30 @@ export function AuthProvider({ children }) {
     hydrateUser();
   }, [hydrateUser]);
 
-  const signUp = useCallback(async (payload) => {
-    const data = await authService.signUp(payload);
-    setStoredToken(data.access_token, false);
+  const activateSession = useCallback((data, rememberMe = false) => {
+    if (!data?.access_token || !data?.user) {
+      throw new Error('Unexpected authentication response. Verify VITE_API_BASE_URL points to the FastAPI backend.');
+    }
+    setStoredToken(data.access_token, rememberMe);
     setUser(data.user);
     return data.user;
   }, []);
+
+  const signUp = useCallback(async (payload, { deferSession = false } = {}) => {
+    const data = await authService.signUp(payload);
+    if (!data?.access_token || !data?.user) {
+      throw new Error('Unexpected registration response. Verify VITE_API_BASE_URL points to the FastAPI backend.');
+    }
+    if (deferSession) {
+      return data;
+    }
+    return activateSession(data, false);
+  }, [activateSession]);
 
   const signIn = useCallback(async (payload) => {
     const data = await authService.signIn(payload);
-    setStoredToken(data.access_token, Boolean(payload.remember_me));
-    setUser(data.user);
-    return data.user;
-  }, []);
-
-  const completeOAuthLogin = useCallback(async (token) => {
-    setStoredToken(token, true);
-    const profile = await authService.getMe();
-    setUser(profile);
-    return profile;
-  }, []);
+    return activateSession(data, Boolean(payload.remember_me));
+  }, [activateSession]);
 
   const signOut = useCallback(async () => {
     try {
@@ -80,7 +84,7 @@ export function AuthProvider({ children }) {
         signUp,
         signIn,
         signOut,
-        completeOAuthLogin,
+        activateSession,
         refreshUser: hydrateUser,
         updateProfile,
       }}

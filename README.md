@@ -6,7 +6,7 @@ InsightFlow AI is a full-stack analytics SaaS platform uniting **multi-agent Gro
 
 ## Key Features
 
-- **Authentication & User Isolation**: Bcrypt password hashing, PyJWT Bearer authentication, token-version session revocation, Google OAuth 2.0, and strict per-user/per-project data isolation.
+- **Authentication & User Isolation**: Bcrypt password hashing, PyJWT Bearer authentication, token-version session revocation, and strict per-user/per-project data isolation.
 - **Workspaces & Projects**: Multi-workspace organization, project CRUD, recently accessed tracking, and isolated project hubs.
 - **Dataset Management & Auto-Cleaning**: Upload CSV, XLSX, and XLS files; search/sort/paginate wide tables; inspect 9 categories of data quality issues; apply non-destructive cleaning pipelines that preserve original files.
 - **Groq Multi-Agent AI Analyst**: Orchestrator coordinating `DataAnalysisAgent` (verified Pandas/NumPy tools), `RAGAgent`, `VisualizationAgent`, `ReportAgent`, and `ValidationLayer` with transparent execution traces.
@@ -38,7 +38,6 @@ cp .env.example .env
 Required keys:
 - `JWT_SECRET_KEY`: Strong random secret (`python -c "import secrets; print(secrets.token_urlsafe(48))"`)
 - `GROQ_API_KEY`: Your Groq API key for AI Analyst and Document RAG Q&A
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`: Optional for Google OAuth 2.0
 
 ### 2. Backend Setup
 ```powershell
@@ -93,12 +92,26 @@ A ready-to-use `render.yaml` Blueprint is included at the repository root:
 - **Build Command**: `pip install -r requirements.txt`
 - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - **Health Check Path**: `/health`
-- **Persistent Disk**: Mounted at `/var/data` (10 GB) so SQLite (`sqlite:////var/data/insightflow.db`), uploaded files (`/var/data/storage`), and ChromaDB (`/var/data/chroma_db`) survive restarts and redeploys.
-- **Required Render Env Vars**: `JWT_SECRET_KEY`, `GROQ_API_KEY`, `FRONTEND_URL`, `CORS_ORIGINS`, `BACKEND_URL` (and Google OAuth credentials if enabled).
+- **Persistent Disk (Paid Render Plan Required)**: Mounted at `/var/data` (10 GB) so SQLite (`sqlite:////var/data/insightflow.db`), uploaded files (`/var/data/storage`), and ChromaDB (`/var/data/chroma_db`) survive restarts and redeploys. *Note: Render Free tier uses an ephemeral filesystem and resets SQLite/uploads/ChromaDB on sleep or redeploy.*
+- **Required Render Env Vars**:
+  - `JWT_SECRET_KEY`: Random 32+ char secret
+  - `GROQ_API_KEY`: Your Groq API key
+  - `GROQ_MODEL`: `openai/gpt-oss-120b`
+  - `FRONTEND_URL`: `https://<your-vercel-app>.vercel.app`
+  - `CORS_ORIGINS`: `https://<your-vercel-app>.vercel.app`
+  - `CORS_ORIGIN_REGEX`: *(Optional)* e.g. `^https://insightflow-ai-[a-z0-9-]+\.vercel\.app$` for preview deployments
+  - `BACKEND_URL`: `https://<your-render-service>.onrender.com`
 
 ### 3. Frontend Deployment (Vercel)
-`frontend/vercel.json` is preconfigured with Vite build settings and SPA fallback rewrites:
+`frontend/vercel.json` is preconfigured with Vite build settings and SPA fallback rewrites (`/(.*) -> /index.html`). API calls connect directly to Render via `VITE_API_BASE_URL` (avoiding external proxy timeouts on long AI/RAG requests):
 - **Root Directory**: `frontend`
 - **Build Command**: `npm run build`
 - **Output Directory**: `dist`
-- **Environment Variable**: `VITE_API_BASE_URL=https://<your-render-backend>.onrender.com`
+- **Required Vercel Env Var**: `VITE_API_BASE_URL=https://<your-render-service>.onrender.com` *(must be set before building/redeploying)*
+
+### 4. Production Deployment Checklist
+1. Set all required Render env vars (`JWT_SECRET_KEY`, `GROQ_API_KEY`, `FRONTEND_URL`, `CORS_ORIGINS`, `BACKEND_URL`).
+2. Verify `GET https://<your-render-service>.onrender.com/health` returns `"status": "ok"` and `"database": "ok"`.
+3. Set `VITE_API_BASE_URL` in Vercel (no trailing slash) and trigger a fresh Vercel production build.
+4. Confirm browser requests on Vercel go directly to `https://<your-render-service>.onrender.com/api/...` without CORS errors.
+5. Test signup/login, PDF/DOCX document upload & Q&A, CSV/XLSX dashboard & downloads, and confirm persistence across restarts (on paid persistent disk).

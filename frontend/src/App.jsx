@@ -9,7 +9,6 @@ import { PublicOnlyRoute } from './components/common/PublicOnlyRoute';
 const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
 const SignInPage = lazy(() => import('./pages/SignInPage').then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import('./pages/SignUpPage').then((m) => ({ default: m.SignUpPage })));
-const OAuthCallbackPage = lazy(() => import('./pages/OAuthCallbackPage').then((m) => ({ default: m.OAuthCallbackPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const WorkspacesPage = lazy(() => import('./pages/WorkspacesPage').then((m) => ({ default: m.WorkspacesPage })));
@@ -63,7 +62,6 @@ export default function App() {
                     </PublicOnlyRoute>
                   }
                 />
-                <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
 
                 {/* Protected Dashboard & Core Modules */}
                 <Route

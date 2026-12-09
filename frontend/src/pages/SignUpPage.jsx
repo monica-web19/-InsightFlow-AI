@@ -11,7 +11,6 @@ import {
   User,
 } from 'lucide-react';
 import { AuthLayout } from '../layouts/AuthLayout';
-import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { useAuth } from '../hooks/useAuth';
 import { extractErrorMessage } from '../services/api';
 
@@ -27,7 +26,7 @@ function getPasswordChecks(password) {
 
 export function SignUpPage() {
   const navigate = useNavigate();
-  const { signUp } = useAuth();
+  const { signUp, activateSession } = useAuth();
 
   const [form, setForm] = useState({
     full_name: '',
@@ -64,6 +63,9 @@ export function SignUpPage() {
     if (passedCount < checks.length) {
       return 'Password must meet all strength requirements (8+ chars, upper, lower, number, symbol).';
     }
+    if (new TextEncoder().encode(form.password).length > 72) {
+      return 'Password must be 72 characters/bytes or fewer.';
+    }
     if (form.password !== form.confirm_password) {
       return 'Passwords do not match.';
     }
@@ -86,15 +88,21 @@ export function SignUpPage() {
 
     setSubmitting(true);
     try {
-      await signUp({
-        full_name: form.full_name.trim(),
-        email: form.email.trim(),
-        password: form.password,
-        confirm_password: form.confirm_password,
-        accepted_terms: form.accepted_terms,
-      });
+      const authData = await signUp(
+        {
+          full_name: form.full_name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+          confirm_password: form.confirm_password,
+          accepted_terms: form.accepted_terms,
+        },
+        { deferSession: true },
+      );
       setSuccess('Account created! Preparing your analytics workspace...');
-      setTimeout(() => navigate('/dashboard', { replace: true }), 450);
+      setTimeout(() => {
+        activateSession(authData, false);
+        navigate('/dashboard', { replace: true });
+      }, 550);
     } catch (err) {
       setError(extractErrorMessage(err, 'Unable to create account. Please review your details.'));
     } finally {
@@ -130,16 +138,6 @@ export function SignUpPage() {
             <span>{success}</span>
           </div>
         )}
-
-        <GoogleAuthButton onError={setError} label="Continue with Google" />
-
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            or sign up with email
-          </span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {/* Full Name */}

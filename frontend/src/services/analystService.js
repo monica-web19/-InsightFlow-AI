@@ -74,7 +74,6 @@ export const analystService = {
     formData.append('project_id', String(projectId));
     formData.append('file', file);
     const { data } = await api.post('/api/documents/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 120000,
     });
     return data;

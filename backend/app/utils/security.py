@@ -48,7 +48,7 @@ def create_access_token(
 
 
 def create_scoped_token(subject: str, scope: str, expires_minutes: int = 15) -> str:
-    """Create a short-lived signed JWT for OAuth state or password reset."""
+    """Create a short-lived signed JWT for password reset."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": subject,

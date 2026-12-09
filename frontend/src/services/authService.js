@@ -35,9 +35,4 @@ export const authService = {
     const { data } = await api.post('/api/auth/reset-password', payload);
     return data;
   },
-
-  async getGoogleLoginUrl() {
-    const { data } = await api.get('/api/auth/google/login');
-    return data;
-  },
 };

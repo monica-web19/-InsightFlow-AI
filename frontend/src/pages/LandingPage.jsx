@@ -61,7 +61,7 @@ const KEY_FEATURES = [
     icon: ShieldCheck,
     title: 'Enterprise Workspace Security',
     description:
-      'Isolated per-user SQLite & vector workspaces, bcrypt password security, JWT sessions, and Google OAuth 2.0 authentication.',
+      'Isolated per-user SQLite & vector workspaces, bcrypt password security, and JWT session authentication.',
     accent: 'text-status-error bg-status-error/10 border-status-error/20',
   },
 ];

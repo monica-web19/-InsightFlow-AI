@@ -6,7 +6,7 @@ from app.database.session import Base
 
 
 class User(Base):
-    """User account table supporting local email/password and Google OAuth."""
+    """User account table for email/password authentication."""
 
     __tablename__ = "users"
 
@@ -15,7 +15,6 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     hashed_password: Mapped[str | None] = mapped_column(String(255), nullable=True)
     auth_provider: Mapped[str] = mapped_column(String(32), default="local", nullable=False)
-    google_sub: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
     theme_preference: Mapped[str] = mapped_column(String(16), default="dark", nullable=False)
     accepted_terms: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

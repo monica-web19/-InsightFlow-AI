@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { AuthLayout } from '../layouts/AuthLayout';
-import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
 import { extractErrorMessage } from '../services/api';
@@ -20,7 +19,6 @@ import { extractErrorMessage } from '../services/api';
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const { signIn } = useAuth();
 
   const from = location.state?.from?.pathname || '/dashboard';
@@ -44,13 +42,6 @@ export function SignInPage() {
   const [forgotStep, setForgotStep] = useState('request'); // 'request' | 'reset'
   const [forgotStatus, setForgotStatus] = useState({ type: '', message: '' });
   const [forgotLoading, setForgotLoading] = useState(false);
-
-  useEffect(() => {
-    const oauthErr = searchParams.get('oauth_error');
-    if (oauthErr) {
-      setError(oauthErr);
-    }
-  }, [searchParams]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -152,7 +143,7 @@ export function SignInPage() {
             Sign in to InsightFlow AI
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Enter your credentials or continue with Google OAuth.
+            Enter your email and password to sign in.
           </p>
         </div>
 
@@ -169,16 +160,6 @@ export function SignInPage() {
             <span>{success}</span>
           </div>
         )}
-
-        <GoogleAuthButton onError={setError} label="Continue with Google" />
-
-        <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            or sign in with email
-          </span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>

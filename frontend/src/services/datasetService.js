@@ -18,7 +18,6 @@ export const datasetService = {
     formData.append('file', file);
 
     const { data } = await api.post('/api/datasets/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 120000,
       onUploadProgress: (evt) => {
         if (onProgress && evt.total) {

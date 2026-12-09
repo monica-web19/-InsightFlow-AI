@@ -21,6 +21,8 @@ class SignUpRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password_strength(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be 72 bytes or fewer.")
         if not re.search(r"[A-Z]", value):
             raise ValueError("Password must include at least one uppercase letter.")
         if not re.search(r"[a-z]", value):
@@ -58,6 +60,8 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password_strength(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be 72 bytes or fewer.")
         if not re.search(r"[A-Z]", value):
             raise ValueError("Password must include at least one uppercase letter.")
         if not re.search(r"[a-z]", value):
@@ -103,8 +107,3 @@ class TokenResponse(BaseModel):
 class MessageResponse(BaseModel):
     message: str
     reset_token: str | None = None
-
-
-class GoogleAuthUrlResponse(BaseModel):
-    auth_url: str
-    configured: bool
